@@ -5,13 +5,13 @@ public class main {
 
 
     public static void main(String[] args) {
-
         Scanner userInputScanner = new Scanner(System.in);
-        theScanner myLexScanner;
+        theScanner myLexScanner = null;
         String fileName;
         boolean didFileOpen = false;
 
         while (didFileOpen != true) {
+            System.out.print("Enter the file name: ");
             fileName = userInputScanner.nextLine();
             try {
                 myLexScanner = new theScanner(fileName);
@@ -21,6 +21,8 @@ public class main {
                 System.out.println("An error has occurred. " + fileName + " was not able to be opened.");
             }
         }
+
+        myLexScanner.getChar();
 
         userInputScanner.close();
     }
