@@ -11,7 +11,7 @@ public class main {
         boolean didFileOpen = false;
 
         while (didFileOpen != true) {
-            System.out.print("Enter the file name: ");
+            System.out.print("Enter the file name with the extension: ");
             fileName = userInputScanner.nextLine();
             try {
                 myLexScanner = new theScanner(fileName);

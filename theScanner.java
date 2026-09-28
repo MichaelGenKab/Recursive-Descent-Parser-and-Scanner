@@ -19,6 +19,20 @@ public class theScanner {
     static final int EOF = -1;
 
     static final int ID = 10;
+    static final int ASSIGNMENT = 20;
+    static final int LESS_THAN = 30;
+    static final int GREATER_THAN = 31;
+    static final int EQUALS = 32;
+    static final int NOT_EQUALS = 33;
+    static final int ADD_OP = 40;
+    static final int SUB_OP = 41;
+    static final int MULT_OP = 42;
+    static final int DIV_OP = 43;
+    static final int LEFT_PAREN = 50;
+    static final int RIGHT_PAREN = 51;
+    static final int COLON = 60;
+    static final int COMMA = 61;
+    static final int SEMICOLON = 62;
 
     public theScanner(String fileName) throws IOException {
         reader = new BufferedReader(new FileReader(fileName));
@@ -34,7 +48,7 @@ public class theScanner {
 
         if (character != EOF) {
             nextChar = (char) character;
-            //System.out.println("This is theChar " + theChar);
+            System.out.println("This is the nextChar " + nextChar);
 
             if (Character.isLetter(nextChar)) {
                 charClass = LETTER;
@@ -50,6 +64,7 @@ public class theScanner {
             }
         }
         else {
+            System.out.println("Reached EOF");
             charClass = EOF;
         }
     }
@@ -66,6 +81,77 @@ public class theScanner {
 
     public boolean isEOF() {
         return false;
+    }
+
+    public int lookup(char symbol) {
+        switch(symbol) {
+            case ':':
+                addChar();
+                getChar();
+                if (nextChar == '=') {
+                    addChar();
+                    nextToken = ASSIGNMENT;
+                    getChar();
+                }
+                else {
+                    nextToken = COLON;
+                }
+                break;
+            case '<':
+                addChar();
+                getChar();
+                if (nextChar == '>') {
+                    addChar();
+                    nextToken = NOT_EQUALS;
+                    getChar();
+                }
+                else {
+                    nextToken = LESS_THAN;
+                }
+                break;
+            case '>':
+                addChar();
+                nextToken = GREATER_THAN;
+                break;
+            case '=':
+                addChar();
+                nextToken = EQUALS;
+                break;
+            case '+':
+                addChar();
+                nextToken = ADD_OP;
+                break;
+            case '-':
+                addChar();
+                nextToken = SUB_OP;
+                break;
+            case '*':
+                addChar();
+                nextToken = MULT_OP;
+                break;
+            case '/':
+                addChar();
+                nextToken = DIV_OP;
+                break;
+            case '(':
+                addChar();
+                nextToken = LEFT_PAREN;
+                break;
+            case ')':
+                addChar();
+                nextToken = RIGHT_PAREN;
+                break;
+            case ',':
+                addChar();
+                nextToken = COMMA;
+                break;
+            case ';':
+                addChar();
+                nextToken = SEMICOLON;
+                break;
+        }
+
+        return nextToken;
     }
 
     public int lex() {
@@ -92,13 +178,19 @@ public class theScanner {
                 nextToken = ID;
                 break;
             case DIGIT:
-                //code
+                addChar();
+                getChar();
+                while (charClass == DIGIT) {
+                    addChar();
+                    getChar();
+                }
                 break;
             case UNKNOWN:
-                //code
+                lookup(nextChar);
+                getChar();
                 break;
             case EOF:
-                //code
+                //nextToken =isEOF();
                 break;
         }
 
