@@ -19,6 +19,7 @@ public class theScanner {
     static final int EOF = -1;
 
     static final int ID = 10;
+    static final int NUMBER = 11;
     static final int ASSIGNMENT = 20;
     static final int LESS_THAN = 30;
     static final int GREATER_THAN = 31;
@@ -48,7 +49,7 @@ public class theScanner {
 
         if (character != EOF) {
             nextChar = (char) character;
-            System.out.println("This is the nextChar " + nextChar);
+            //System.out.println("This is the nextChar " + nextChar);
 
             if (Character.isLetter(nextChar)) {
                 charClass = LETTER;
@@ -64,7 +65,7 @@ public class theScanner {
             }
         }
         else {
-            System.out.println("Reached EOF");
+            //System.out.println("Reached EOF");
             charClass = EOF;
         }
     }
@@ -80,7 +81,12 @@ public class theScanner {
     }
 
     public boolean isEOF() {
-        return false;
+        if (nextToken != EOF) {
+            return false;
+        }
+        else {
+            return true;
+        }
     }
 
     public int lookup(char symbol) {
@@ -112,42 +118,52 @@ public class theScanner {
             case '>':
                 addChar();
                 nextToken = GREATER_THAN;
+                getChar();
                 break;
             case '=':
                 addChar();
                 nextToken = EQUALS;
+                getChar();
                 break;
             case '+':
                 addChar();
                 nextToken = ADD_OP;
+                getChar();
                 break;
             case '-':
                 addChar();
                 nextToken = SUB_OP;
+                getChar();
                 break;
             case '*':
                 addChar();
                 nextToken = MULT_OP;
+                getChar();
                 break;
             case '/':
                 addChar();
                 nextToken = DIV_OP;
+                getChar();
                 break;
             case '(':
                 addChar();
                 nextToken = LEFT_PAREN;
+                getChar();
                 break;
             case ')':
                 addChar();
                 nextToken = RIGHT_PAREN;
+                getChar();
                 break;
             case ',':
                 addChar();
                 nextToken = COMMA;
+                getChar();
                 break;
             case ';':
                 addChar();
                 nextToken = SEMICOLON;
+                getChar();
                 break;
         }
 
@@ -184,13 +200,14 @@ public class theScanner {
                     addChar();
                     getChar();
                 }
+                nextToken = NUMBER;
                 break;
             case UNKNOWN:
                 lookup(nextChar);
-                getChar();
                 break;
             case EOF:
-                //nextToken =isEOF();
+                nextToken = EOF;
+                lexeme.append("EOF");
                 break;
         }
 
