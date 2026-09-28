@@ -23,6 +23,9 @@ public class main {
         }
 
         myLexScanner.getChar();
+        do {
+            myLexScanner.lex();
+        } while (myLexScanner.isEOF() != true);
 
         userInputScanner.close();
     }
