@@ -75,7 +75,7 @@ public class theScanner {
     }
 
     public void getNonBlank() {
-        while (Character.isWhitespace(nextChar)) {
+        while (Character.isWhitespace(nextChar) && charClass != EOF) {
             getChar();
         }
     }
