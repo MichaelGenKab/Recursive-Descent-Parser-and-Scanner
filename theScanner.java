@@ -1,7 +1,7 @@
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-
+import java.util.HashMap;
 
 public class theScanner {
     int character;
@@ -11,6 +11,8 @@ public class theScanner {
     int token;
     int nextToken;
     StringBuilder lexeme = new StringBuilder();
+    HashMap<String, Integer> reservedWords = new HashMap<>();
+
 
     static final int LETTER = 0;
     static final int DIGIT = 1;
@@ -35,8 +37,38 @@ public class theScanner {
     static final int COMMA = 61;
     static final int SEMICOLON = 62;
 
+    static final int PROGRAM = 70;
+    static final int BEGIN = 71;
+    static final int END = 72;
+    static final int IF = 73;
+    static final int THEN = 74;
+    static final int ELSE = 75;
+    static final int INPUT = 76;
+    static final int OUTPUT = 77;
+    static final int INT = 78;
+    static final int FLOAT = 79;
+    static final int DOUBLE = 80;
+    static final int WHILE = 81;
+    static final int LOOP = 82;
+
+    
+
+
     public theScanner(String fileName) throws IOException {
         reader = new BufferedReader(new FileReader(fileName));
+        reservedWords.put("program", PROGRAM);
+        reservedWords.put("begin", BEGIN);
+        reservedWords.put("end", END);
+        reservedWords.put("if", IF);
+        reservedWords.put("then", THEN);
+        reservedWords.put("else", ELSE);
+        reservedWords.put("input", INPUT);
+        reservedWords.put("output", OUTPUT);
+        reservedWords.put("int", INT);
+        reservedWords.put("float", FLOAT);
+        reservedWords.put("double", DOUBLE);
+        reservedWords.put("while", WHILE);
+        reservedWords.put("loop", LOOP);
     }
 
     public void getChar() {
@@ -86,6 +118,15 @@ public class theScanner {
         }
         else {
             return true;
+        }
+    }
+
+    public boolean isReserved(String checkLexeme) {
+        if (reservedWords.containsKey(checkLexeme)) {
+            return true;
+        }
+        else {
+            return false;
         }
     }
 
@@ -182,7 +223,12 @@ public class theScanner {
                     addChar();
                     getChar();
                 }
-                nextToken = ID;
+                if (isReserved(lexeme.toString())) {
+                    nextToken = reservedWords.get(lexeme.toString());
+                }
+                else {
+                    nextToken = ID;
+                }
                 break;
             case UNDERSCORE:
                 addChar();
