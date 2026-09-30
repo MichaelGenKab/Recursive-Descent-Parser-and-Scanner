@@ -11,6 +11,7 @@ public class theScanner {
     int token;
     int nextToken;
     int lineNumber = 1;
+    int digitCount;
     StringBuilder lexeme = new StringBuilder();
     HashMap<String, Integer> reservedWords = new HashMap<>();
 
@@ -222,6 +223,7 @@ public class theScanner {
 
     public int lex() {
         lexeme.setLength(0);
+        digitCount = 0;
         getNonBlank();
 
         switch (charClass) {
@@ -250,9 +252,14 @@ public class theScanner {
                 break;
             case DIGIT:
                 addChar();
+                digitCount++;
                 getChar();
                 while (charClass == DIGIT) {
                     addChar();
+                    digitCount++;
+                    if (digitCount > 10) {
+                        System.exit(1);
+                    }
                     getChar();
                 }
                 if (nextChar == '.') {
@@ -263,6 +270,10 @@ public class theScanner {
                     }
                     while (charClass == DIGIT) {
                         addChar();
+                        digitCount++;
+                        if (digitCount > 10) {
+                            System.exit(1);
+                        }
                         getChar();
                     }
                 }
