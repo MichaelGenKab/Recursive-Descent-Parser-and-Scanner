@@ -10,6 +10,7 @@ public class theScanner {
     int charClass;
     int token;
     int nextToken;
+    int lineNumber = 1;
     StringBuilder lexeme = new StringBuilder();
     HashMap<String, Integer> reservedWords = new HashMap<>();
 
@@ -108,6 +109,11 @@ public class theScanner {
 
     public void getNonBlank() {
         while (Character.isWhitespace(nextChar) && charClass != EOF) {
+            
+            if (nextChar == '\n') {
+                lineNumber++;
+            }
+
             getChar();
         }
     }
@@ -206,6 +212,9 @@ public class theScanner {
                 nextToken = SEMICOLON;
                 getChar();
                 break;
+            default:
+                System.exit(1);
+                break;
         }
 
         return nextToken;
@@ -246,6 +255,17 @@ public class theScanner {
                     addChar();
                     getChar();
                 }
+                if (nextChar == '.') {
+                    addChar();
+                    getChar();
+                    if (charClass != DIGIT) {
+                        System.exit(1);
+                    }
+                    while (charClass == DIGIT) {
+                        addChar();
+                        getChar();
+                    }
+                }
                 nextToken = NUMBER;
                 break;
             case UNKNOWN:
@@ -257,7 +277,7 @@ public class theScanner {
                 break;
         }
 
-        System.out.printf("Next token is: %d, Next lexeme is %s\n", nextToken, lexeme);
+        System.out.printf("Line : %d, Next token is: %d, Next lexeme is %s\n", lineNumber, nextToken, lexeme);
         return nextToken;
     }
 
