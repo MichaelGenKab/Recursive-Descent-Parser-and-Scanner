@@ -8,13 +8,11 @@ public class theScanner {
     char nextChar;
     BufferedReader reader;
     int charClass;
-    int token;
     int nextToken;
     int lineNumber = 1;
     int digitCount;
     StringBuilder lexeme = new StringBuilder();
     HashMap<String, Integer> reservedWords = new HashMap<>();
-
 
     static final int LETTER = 0;
     static final int DIGIT = 1;
@@ -52,9 +50,6 @@ public class theScanner {
     static final int DOUBLE = 80;
     static final int WHILE = 81;
     static final int LOOP = 82;
-
-    
-
 
     public theScanner(String fileName) throws IOException {
         reader = new BufferedReader(new FileReader(fileName));
@@ -99,7 +94,6 @@ public class theScanner {
             }
         }
         else {
-            //System.out.println("Reached EOF");
             charClass = EOF;
         }
     }
@@ -217,7 +211,6 @@ public class theScanner {
                 System.exit(1);
                 break;
         }
-
         return nextToken;
     }
 
@@ -277,6 +270,9 @@ public class theScanner {
                         getChar();
                     }
                 }
+                if (charClass == LETTER || charClass == UNDERSCORE) {
+                    System.exit(1);
+                }
                 nextToken = NUMBER;
                 break;
             case UNKNOWN:
@@ -287,10 +283,7 @@ public class theScanner {
                 lexeme.append("EOF");
                 break;
         }
-
         System.out.printf("Line : %d, Next token is: %d, Next lexeme is %s\n", lineNumber, nextToken, lexeme);
         return nextToken;
     }
-
-    
 }
