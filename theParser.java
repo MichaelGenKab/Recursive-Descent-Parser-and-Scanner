@@ -23,6 +23,19 @@ public class theParser {
 			myLexScanner.lex();
 			stmtSec();
 		}
+		
+		if (myLexScanner.getNextToken() == theScanner.END) {
+			myLexScanner.lex();
+			if (myLexScanner.getNextToken() == theScanner.SEMICOLON) {
+				myLexScanner.lex();
+			}
+			else {
+				System.exit(1);
+			}
+		}
+		else {
+			System.exit(1);
+		}
 	}
 
 	public void declSec() {
@@ -77,15 +90,12 @@ public class theParser {
 	public void stmtSec() {
 		System.out.println("STMT_SEC");
 		stmt();
-
-		if (myLexScanner.getNextToken() != theScanner.END) {
-			stmtSec();
+		System.out.println(myLexScanner.getNextToken());
+		if (myLexScanner.getNextToken() == theScanner.END) {
+			return;
 		}
 		else {
-			myLexScanner.lex();
-			if (myLexScanner.getNextToken() != theScanner.SEMICOLON) {
-				System.exit(1);
-			}
+			stmtSec();
 		}
 	}
 
@@ -105,7 +115,7 @@ public class theParser {
 				input();
 				break;
 			case (theScanner.OUTPUT):
-				//code
+				output();
 				break;
 			default:
 				//code
@@ -121,11 +131,22 @@ public class theParser {
 			myLexScanner.lex();
 			expr();
 		}
+		if (myLexScanner.getNextToken() == theScanner.SEMICOLON) {
+			myLexScanner.lex();
+		}
+		else {
+			System.exit(1);
+		}
 	}
 
 	public void expr() {
-		System.out.println("EXPR)");
+		System.out.println("EXPR");
 		factor();
+
+		if (myLexScanner.getNextToken() == theScanner.ADD_OP || myLexScanner.getNextToken() == theScanner.SUB_OP) {
+			myLexScanner.lex();
+			expr();
+		}
 	}
 
 	public void factor() {
@@ -136,6 +157,7 @@ public class theParser {
 	public void operand() {
 		System.out.println("OPERAND");
 		//check for num or id or expr
+		myLexScanner.lex();
 	}
 
 	public void input() {
@@ -146,6 +168,28 @@ public class theParser {
 		if (myLexScanner.getNextToken() == theScanner.SEMICOLON) {
 			myLexScanner.lex();
 			return;
+		}
+		else {
+			System.exit(1);
+		}
+	}
+
+	public void output() {
+		System.out.println("OUTPUT");
+		myLexScanner.lex();
+
+		if (myLexScanner.getNextToken() == theScanner.ID) {
+			idList();
+		}
+		else if (myLexScanner.getNextToken() == theScanner.NUMBER) {
+			myLexScanner.lex();
+		}
+		else {
+			System.exit(1);
+		}
+
+		if (myLexScanner.getNextToken() == theScanner.SEMICOLON) {
+			myLexScanner.lex();
 		}
 		else {
 			System.exit(1);
