@@ -19,9 +19,9 @@ public class theParser {
 			if (myLexScanner.getNextToken() != theScanner.BEGIN) {
 				declSec();
 			}
-			else {
-				//stmtSec();
-			}
+
+			myLexScanner.lex();
+			stmtSec();
 		}
 	}
 
@@ -29,8 +29,14 @@ public class theParser {
 		System.out.println("DECL_SEC");
 		decl();
 
-		if (myLexScanner.getNextToken() != theScanner.BEGIN) {
+		if (myLexScanner.getNextToken() == theScanner.ID) {
 			declSec();
+		}
+		else if (myLexScanner.getNextToken() == theScanner.BEGIN) {
+			return;
+		}
+		else {
+			System.exit(1);
 		}
 	}
 
@@ -66,5 +72,83 @@ public class theParser {
 	public void type() {
 		//figure out int float double
 		myLexScanner.lex();
+	}
+	
+	public void stmtSec() {
+		System.out.println("STMT_SEC");
+		stmt();
+
+		if (myLexScanner.getNextToken() != theScanner.END) {
+			stmtSec();
+		}
+		else {
+			myLexScanner.lex();
+			if (myLexScanner.getNextToken() != theScanner.SEMICOLON) {
+				System.exit(1);
+			}
+		}
+	}
+
+	public void stmt() {
+		System.out.println("STMT");
+		switch(myLexScanner.getNextToken()) {
+			case (theScanner.ID):
+				assign();
+				break;
+			case (theScanner.IF):
+				//code
+				break;
+			case (theScanner.WHILE):
+				//code
+				break;
+			case (theScanner.INPUT):
+				input();
+				break;
+			case (theScanner.OUTPUT):
+				//code
+				break;
+			default:
+				//code
+				break;
+		}
+	}
+
+	public void assign() {
+		System.out.println("ASSIGN");
+		myLexScanner.lex();
+
+		if (myLexScanner.getNextToken() == theScanner.ASSIGNMENT) {
+			myLexScanner.lex();
+			expr();
+		}
+	}
+
+	public void expr() {
+		System.out.println("EXPR)");
+		factor();
+	}
+
+	public void factor() {
+		System.out.println("FACTOR");
+		operand();
+	}
+
+	public void operand() {
+		System.out.println("OPERAND");
+		//check for num or id or expr
+	}
+
+	public void input() {
+		System.out.println("INPUT");
+		myLexScanner.lex();
+		idList();
+
+		if (myLexScanner.getNextToken() == theScanner.SEMICOLON) {
+			myLexScanner.lex();
+			return;
+		}
+		else {
+			System.exit(1);
+		}
 	}
 }
