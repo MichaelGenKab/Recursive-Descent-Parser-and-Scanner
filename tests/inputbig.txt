@@ -1,0 +1,17 @@
+program    _test123, x1, abc_999: int;
+
+begin
+
+_test123 := 1234567890;
+x1:=12345.67890;
+abc_999 := (_test123 + 42) / (7-3)*2;
+
+if x1 <> 999.123 then
+    output _test123;
+else
+    input x1,abc_999;
+
+while _test123 > 0 loop
+    _test123:=_test123-1;
+
+end;

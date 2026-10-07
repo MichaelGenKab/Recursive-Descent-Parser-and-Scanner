@@ -7,6 +7,7 @@ public class main {
     public static void main(String[] args) {
         Scanner userInputScanner = new Scanner(System.in);
         theScanner myLexScanner = null;
+        theParser myParser = null;
         String fileName;
         boolean didFileOpen = false;
 
@@ -22,10 +23,12 @@ public class main {
             }
         }
 
+        myParser = new theParser(myLexScanner);
         myLexScanner.getChar();
-        do {
-            myLexScanner.lex();
-        } while (myLexScanner.isEOF() != true);
+        myParser.program();
+        //do {
+        //    myLexScanner.lex();
+        //} while (myLexScanner.isEOF() != true);
 
         userInputScanner.close();
     }

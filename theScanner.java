@@ -8,7 +8,7 @@ public class theScanner {
     char nextChar;
     BufferedReader reader;
     int charClass;
-    int nextToken;
+    private int nextToken;
     int lineNumber = 1;
     int digitCount;
     StringBuilder lexeme = new StringBuilder();
@@ -98,8 +98,13 @@ public class theScanner {
         }
     }
 
+    public int getNextToken() {
+        return nextToken;
+    }
+
     public void addChar() {
         lexeme.append(nextChar);
+        //System.out.println(lexeme);
     }
 
     public void getNonBlank() {
