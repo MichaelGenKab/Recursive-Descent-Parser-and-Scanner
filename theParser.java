@@ -1,5 +1,8 @@
+import java.util.HashSet;
+
 public class theParser {
 	private theScanner myLexScanner;
+	private HashSet<String> symbolTable = new HashSet<>();
 
 	public theParser(theScanner scanner) {
 		myLexScanner = scanner;
@@ -38,7 +41,7 @@ public class theParser {
 		}
 	}
 
-	public void declSec() {
+	private void declSec() {
 		System.out.println("DECL_SEC");
 		decl();
 
@@ -53,45 +56,110 @@ public class theParser {
 		}
 	}
 
-	public void decl() {
+	private void decl() {
 		System.out.println("DECL");
-		idList();
+		declIdList();
 
 		if (myLexScanner.getNextToken() == theScanner.COLON) {
 			myLexScanner.lex();
+		}
+		else {
+			//error, expected :
+			System.exit(1);
 		}
 		type();
 
 		if (myLexScanner.getNextToken() == theScanner.SEMICOLON) {
 			myLexScanner.lex();
 		}
+		else {
+			//error, expected ;
+			System.exit(1);
+		}
 	}
 
-	public void idList() {
+	private void declIdList() {
+		String lexemeCheck = myLexScanner.getLexeme();
 		System.out.println("ID_LIST");
+
+		if (myLexScanner.getNextToken() != theScanner.ID) {
+			if(myLexScanner.isReserved(lexemeCheck) == true) {
+				//print is a reserved keyword, not allowed in declId
+				System.exit(1);
+			}
+			//print not first id error ex ,y:int;
+			System.exit(1);
+		}
+		
+		if (symbolTable.contains(lexemeCheck) == true) {
+			//print existing symbol error
+			System.exit(1);
+		}
+		symbolTable.add(lexemeCheck);
 		id();
 
-		if(myLexScanner.getNextToken() == theScanner.COMMA) {
+		if (myLexScanner.getNextToken() == theScanner.COMMA) {
+			myLexScanner.lex();
+			declIdList();
+		}
+	}
+
+	private void idList() {
+		String lexemeCheck = myLexScanner.getLexeme();
+		System.out.println("ID_LIST");
+
+
+		if (myLexScanner.getNextToken() != theScanner.ID) {
+			if(myLexScanner.isReserved(lexemeCheck) == true) {
+				//print is a reserved keyword, not allowed in id
+				System.exit(1);
+			}
+			//print not first id error ex ,y:int;
+			System.exit(1);
+		}
+		
+		if (symbolTable.contains(lexemeCheck) == false) {
+			//print nonexisting symbol error
+			System.exit(1);
+		}
+
+		id();
+		if (myLexScanner.getNextToken() == theScanner.COMMA) {
 			myLexScanner.lex();
 			idList();
 		}
 	}
 
-	public void id() {
-		//figure out the id and if reserved, add to table, etc
+	private void id() {
 		myLexScanner.lex();
 	}
 
-	public void type() {
-		//figure out int float double
+	private void type() {
+		//finish
+		switch (myLexScanner.getNextToken()) {
+			case (theScanner.INT):
+				//code
+				break;
+			case (theScanner.FLOAT):
+				//code
+				break;
+			case (theScanner.DOUBLE):
+				//code
+				break;
+			default:
+				break;
+		}
 		myLexScanner.lex();
 	}
 	
-	public void stmtSec() {
+	private void stmtSec() {
 		System.out.println("STMT_SEC");
 		stmt();
-		System.out.println(myLexScanner.getNextToken());
+		//System.out.println(myLexScanner.getNextToken());
 		if (myLexScanner.getNextToken() == theScanner.END) {
+			return;
+		}
+		else if(myLexScanner.getNextToken() == theScanner.ELSE) {
 			return;
 		}
 		else {
@@ -99,17 +167,17 @@ public class theParser {
 		}
 	}
 
-	public void stmt() {
+	private void stmt() {
 		System.out.println("STMT");
 		switch(myLexScanner.getNextToken()) {
 			case (theScanner.ID):
 				assign();
 				break;
 			case (theScanner.IF):
-				//code
+				ifStmt();
 				break;
 			case (theScanner.WHILE):
-				//code
+				whileStmt();
 				break;
 			case (theScanner.INPUT):
 				input();
@@ -118,12 +186,12 @@ public class theParser {
 				output();
 				break;
 			default:
-				//code
+				System.exit(1);
 				break;
 		}
 	}
 
-	public void assign() {
+	private void assign() {
 		System.out.println("ASSIGN");
 		myLexScanner.lex();
 
@@ -139,7 +207,7 @@ public class theParser {
 		}
 	}
 
-	public void expr() {
+	private void expr() {
 		System.out.println("EXPR");
 		factor();
 
@@ -149,18 +217,23 @@ public class theParser {
 		}
 	}
 
-	public void factor() {
+	private void factor() {
 		System.out.println("FACTOR");
 		operand();
+
+		if (myLexScanner.getNextToken() == theScanner.MULT_OP || myLexScanner.getNextToken() == theScanner.DIV_OP) {
+			myLexScanner.lex();
+			factor();
+		}
 	}
 
-	public void operand() {
+	private void operand() {
 		System.out.println("OPERAND");
 		//check for num or id or expr
 		myLexScanner.lex();
 	}
 
-	public void input() {
+	private void input() {
 		System.out.println("INPUT");
 		myLexScanner.lex();
 		idList();
@@ -174,7 +247,7 @@ public class theParser {
 		}
 	}
 
-	public void output() {
+	private void output() {
 		System.out.println("OUTPUT");
 		myLexScanner.lex();
 
@@ -191,6 +264,108 @@ public class theParser {
 		if (myLexScanner.getNextToken() == theScanner.SEMICOLON) {
 			myLexScanner.lex();
 		}
+		else {
+			System.exit(1);
+		}
+	}
+
+	private void ifStmt() {
+		System.out.println("IF_STMT");
+		myLexScanner.lex();
+		comp();
+
+		if (myLexScanner.getNextToken() == theScanner.THEN) {
+			myLexScanner.lex();
+			stmtSec();
+
+			if (myLexScanner.getNextToken() == theScanner.ELSE) {
+				myLexScanner.lex();
+				stmtSec();
+			}
+
+			if (myLexScanner.getNextToken() == theScanner.END) {
+				myLexScanner.lex();
+				if (myLexScanner.getNextToken() == theScanner.IF) {
+					myLexScanner.lex();
+					if (myLexScanner.getNextToken() == theScanner.SEMICOLON) {
+						myLexScanner.lex();
+					}
+					else {
+						System.exit(1);
+					}
+				}
+				else {
+					System.exit(1);
+				}
+			}
+		}
+		else {
+			System.exit(1);
+		}
+	}
+
+	private void whileStmt() {
+		System.out.println("WHILE");
+		myLexScanner.lex();
+		comp();
+
+		if (myLexScanner.getNextToken() == theScanner.LOOP) {
+			myLexScanner.lex();
+			stmtSec();
+
+			if(myLexScanner.getNextToken() == theScanner.END) {
+				myLexScanner.lex();
+				if (myLexScanner.getNextToken() == theScanner.LOOP) {
+					myLexScanner.lex();
+					if(myLexScanner.getNextToken() == theScanner.SEMICOLON) {
+						myLexScanner.lex();
+					}
+					else {
+						System.exit(1);
+					}
+				}
+				else {
+					System.exit(1);
+				}
+			}
+			else {
+				System.exit(1);
+			}
+		}
+		else {
+			System.exit(1);
+		}
+	}
+
+	private void comp() {
+		System.out.println("COMP");
+		
+		if (myLexScanner.getNextToken() == theScanner.LEFT_PAREN) {
+			myLexScanner.lex();
+		}
+		else {
+			System.exit(1);
+		}
+
+		operand();
+
+		switch(myLexScanner.getNextToken()) {
+			case (theScanner.EQUALS):
+			case (theScanner.NOT_EQUALS):
+			case (theScanner.GREATER_THAN):
+			case (theScanner.LESS_THAN):
+				myLexScanner.lex();
+				operand();
+				break;
+			default:
+				System.exit(1);
+				break;
+		}
+
+		if (myLexScanner.getNextToken() == theScanner.RIGHT_PAREN) {
+			myLexScanner.lex();
+		}
+
 		else {
 			System.exit(1);
 		}

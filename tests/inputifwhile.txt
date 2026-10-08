@@ -1,0 +1,7 @@
+program x: int;
+
+begin
+    while (x < 10) loop
+        x := x + 1;
+    end loop;
+end;

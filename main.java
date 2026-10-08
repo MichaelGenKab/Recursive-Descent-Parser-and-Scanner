@@ -24,11 +24,7 @@ public class main {
         }
 
         myParser = new theParser(myLexScanner);
-        myLexScanner.getChar();
         myParser.program();
-        //do {
-        //    myLexScanner.lex();
-        //} while (myLexScanner.isEOF() != true);
 
         userInputScanner.close();
     }

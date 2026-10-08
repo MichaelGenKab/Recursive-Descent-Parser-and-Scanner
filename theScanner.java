@@ -4,15 +4,15 @@ import java.io.IOException;
 import java.util.HashMap;
 
 public class theScanner {
-    int character;
-    char nextChar;
-    BufferedReader reader;
-    int charClass;
+    private int character;
+    private char nextChar;
+    private BufferedReader reader;
+    private int charClass;
     private int nextToken;
-    int lineNumber = 1;
-    int digitCount;
-    StringBuilder lexeme = new StringBuilder();
-    HashMap<String, Integer> reservedWords = new HashMap<>();
+    private int lineNumber = 1;
+    private int digitCount;
+    private StringBuilder lexeme = new StringBuilder();
+    private HashMap<String, Integer> reservedWords = new HashMap<>();
 
     static final int LETTER = 0;
     static final int DIGIT = 1;
@@ -66,9 +66,11 @@ public class theScanner {
         reservedWords.put("double", DOUBLE);
         reservedWords.put("while", WHILE);
         reservedWords.put("loop", LOOP);
+
+        getChar();
     }
 
-    public void getChar() {
+    private void getChar() {
         try {
             character = reader.read();
         } catch (IOException e) {
@@ -78,7 +80,6 @@ public class theScanner {
 
         if (character != EOF) {
             nextChar = (char) character;
-            //System.out.println("This is the nextChar " + nextChar);
 
             if (Character.isLetter(nextChar)) {
                 charClass = LETTER;
@@ -102,12 +103,15 @@ public class theScanner {
         return nextToken;
     }
 
-    public void addChar() {
-        lexeme.append(nextChar);
-        //System.out.println(lexeme);
+    public String getLexeme() {
+        return lexeme.toString();
     }
 
-    public void getNonBlank() {
+    private void addChar() {
+        lexeme.append(nextChar);
+    }
+
+    private void getNonBlank() {
         while (Character.isWhitespace(nextChar) && charClass != EOF) {
             
             if (nextChar == '\n') {
@@ -136,7 +140,7 @@ public class theScanner {
         }
     }
 
-    public int lookup(char symbol) {
+    private int lookup(char symbol) {
         switch(symbol) {
             case ':':
                 addChar();
@@ -288,7 +292,7 @@ public class theScanner {
                 lexeme.append("EOF");
                 break;
         }
-        System.out.printf("Line : %d, Next token is: %d, Next lexeme is %s\n", lineNumber, nextToken, lexeme);
+        //System.out.printf("Line : %d, Next token is: %d, Next lexeme is %s\n", lineNumber, nextToken, lexeme);
         return nextToken;
     }
 }
