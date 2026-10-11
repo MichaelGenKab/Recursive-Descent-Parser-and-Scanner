@@ -70,6 +70,7 @@ public class theScanner {
         getChar();
     }
 
+    //Reads character by character and assigns a char class based on the character
     private void getChar() {
         try {
             character = reader.read();
@@ -99,18 +100,23 @@ public class theScanner {
         }
     }
 
-    public int getNextToken() {
-        return nextToken;
-    }
-
-    public String getLexeme() {
-        return lexeme.toString();
-    }
-
+    //Adds the char to the current lexeme EX: "prog" + "r" when building program lexeme
     private void addChar() {
         lexeme.append(nextChar);
     }
 
+    //Getters
+    public int getNextToken() {
+        return nextToken;
+    }
+    public String getLexeme() {
+        return lexeme.toString();
+    }
+    public int getLineNumber() {
+        return lineNumber;
+    }
+
+    //Skips over whitespace and newlines
     private void getNonBlank() {
         while (Character.isWhitespace(nextChar) && charClass != EOF) {
             
@@ -122,15 +128,7 @@ public class theScanner {
         }
     }
 
-    public boolean isEOF() {
-        if (nextToken != EOF) {
-            return false;
-        }
-        else {
-            return true;
-        }
-    }
-
+    //Checks to see if the lexeme is a reserved word in the hashmap
     public boolean isReserved(String checkLexeme) {
         if (reservedWords.containsKey(checkLexeme)) {
             return true;
@@ -140,6 +138,8 @@ public class theScanner {
         }
     }
 
+    //A method that will add and get more chars, assigning tokens for the operators
+    //For assignment :=, not equals <>, and many more
     private int lookup(char symbol) {
         switch(symbol) {
             case ':':
@@ -223,6 +223,9 @@ public class theScanner {
         return nextToken;
     }
 
+    //Method for calling add and getchar to build lexemes, and assign the next token
+    //Assigns the next token for identifiers, numbers, unknowns(symbols), and the EOF
+    //Ensures all IDs start with a letter or underscore, and all numbers are 10 digits or less
     public int lex() {
         lexeme.setLength(0);
         digitCount = 0;

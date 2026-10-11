@@ -1,3 +1,0 @@
-program begin end if then else input output int float double while loop , : ; x, y, a, bbasd, 123 _if, f_23g
-
-12 34 445654 34.5 1.23423432 2.2 2
