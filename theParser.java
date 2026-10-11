@@ -3,6 +3,7 @@ import java.util.HashSet;
 public class theParser {
 	private theScanner myLexScanner;
 	private HashSet<String> symbolTable = new HashSet<>();
+	private int depth;
 
 	public theParser(theScanner scanner) {
 		myLexScanner = scanner;
@@ -16,7 +17,7 @@ public class theParser {
 			System.exit(1);
 		}
 		else {
-			System.out.println("PROGRAM");
+			printDepth("PROGRAM");
 			myLexScanner.lex();
 
 			if (myLexScanner.getNextToken() != theScanner.BEGIN) {
@@ -42,7 +43,8 @@ public class theParser {
 	}
 
 	private void declSec() {
-		System.out.println("DECL_SEC");
+		depth++;
+		printDepth("DECL_SEC");
 		decl();
 
 		if (myLexScanner.getNextToken() == theScanner.ID) {
@@ -54,10 +56,12 @@ public class theParser {
 		else {
 			System.exit(1);
 		}
+		depth--;
 	}
 
 	private void decl() {
-		System.out.println("DECL");
+		depth++;
+		printDepth("DECL");
 		declIdList();
 
 		if (myLexScanner.getNextToken() == theScanner.COLON) {
@@ -80,7 +84,8 @@ public class theParser {
 
 	private void declIdList() {
 		String lexemeCheck = myLexScanner.getLexeme();
-		System.out.println("ID_LIST");
+		depth++;
+		printDepth("ID_LIST");
 
 		if (myLexScanner.getNextToken() != theScanner.ID) {
 			if(myLexScanner.isReserved(lexemeCheck) == true) {
@@ -102,11 +107,13 @@ public class theParser {
 			myLexScanner.lex();
 			declIdList();
 		}
+		depth--;
 	}
 
 	private void idList() {
 		String lexemeCheck = myLexScanner.getLexeme();
-		System.out.println("ID_LIST");
+		depth++;
+		printDepth("ID_LIST");
 
 
 		if (myLexScanner.getNextToken() != theScanner.ID) {
@@ -124,10 +131,12 @@ public class theParser {
 		}
 
 		id();
+
 		if (myLexScanner.getNextToken() == theScanner.COMMA) {
 			myLexScanner.lex();
 			idList();
 		}
+		depth--;
 	}
 
 	private void id() {
@@ -135,25 +144,22 @@ public class theParser {
 	}
 
 	private void type() {
-		//finish
 		switch (myLexScanner.getNextToken()) {
 			case (theScanner.INT):
-				//code
-				break;
 			case (theScanner.FLOAT):
-				//code
-				break;
 			case (theScanner.DOUBLE):
-				//code
+				myLexScanner.lex();
 				break;
 			default:
+				//Print not a correct type message
+				System.exit(1);
 				break;
 		}
-		myLexScanner.lex();
 	}
 	
 	private void stmtSec() {
-		System.out.println("STMT_SEC");
+		depth++;
+		printDepth("STMT_SEC");
 		stmt();
 		//System.out.println(myLexScanner.getNextToken());
 		if (myLexScanner.getNextToken() == theScanner.END) {
@@ -165,10 +171,12 @@ public class theParser {
 		else {
 			stmtSec();
 		}
+		depth--;
 	}
 
 	private void stmt() {
-		System.out.println("STMT");
+		depth++;
+		printDepth("STMT");
 		switch(myLexScanner.getNextToken()) {
 			case (theScanner.ID):
 				assign();
@@ -189,15 +197,21 @@ public class theParser {
 				System.exit(1);
 				break;
 		}
+		depth--;
 	}
 
 	private void assign() {
-		System.out.println("ASSIGN");
+		depth++;
+		printDepth("ASSIGN");
 		myLexScanner.lex();
 
 		if (myLexScanner.getNextToken() == theScanner.ASSIGNMENT) {
 			myLexScanner.lex();
 			expr();
+		}
+		else {
+			//print expected a := operator
+			System.exit(1);
 		}
 		if (myLexScanner.getNextToken() == theScanner.SEMICOLON) {
 			myLexScanner.lex();
@@ -205,36 +219,70 @@ public class theParser {
 		else {
 			System.exit(1);
 		}
+		depth--;
 	}
 
 	private void expr() {
-		System.out.println("EXPR");
+		depth++;
+		printDepth("EXPR");
 		factor();
 
 		if (myLexScanner.getNextToken() == theScanner.ADD_OP || myLexScanner.getNextToken() == theScanner.SUB_OP) {
 			myLexScanner.lex();
 			expr();
 		}
+		depth--;
 	}
 
 	private void factor() {
-		System.out.println("FACTOR");
+		depth++;
+		printDepth("FACTOR");
 		operand();
 
 		if (myLexScanner.getNextToken() == theScanner.MULT_OP || myLexScanner.getNextToken() == theScanner.DIV_OP) {
 			myLexScanner.lex();
 			factor();
 		}
+		depth--;
 	}
 
 	private void operand() {
-		System.out.println("OPERAND");
-		//check for num or id or expr
-		myLexScanner.lex();
+		depth++;
+		printDepth("OPERAND");
+		switch (myLexScanner.getNextToken()) {
+			case (theScanner.ID):
+				if (symbolTable.contains(myLexScanner.getLexeme()) == true) {
+					myLexScanner.lex();
+				}
+				else {
+					//Undeclared ID
+					System.exit(1);
+				}
+				break;
+			case (theScanner.NUMBER):
+				myLexScanner.lex();
+				break;
+			case (theScanner.LEFT_PAREN):
+				myLexScanner.lex();
+				expr();
+				if (myLexScanner.getNextToken() == theScanner.RIGHT_PAREN) {
+					myLexScanner.lex();
+				}
+				else {
+					//print expected ) error for ( expr )
+					System.exit(1);
+				}
+			default:
+				//print not an operand
+				System.exit(1);
+				break;
+		}
+		depth--;
 	}
 
 	private void input() {
-		System.out.println("INPUT");
+		depth++;
+		printDepth("INPUT");
 		myLexScanner.lex();
 		idList();
 
@@ -245,10 +293,12 @@ public class theParser {
 		else {
 			System.exit(1);
 		}
+		depth--;
 	}
 
 	private void output() {
-		System.out.println("OUTPUT");
+		depth++;
+		printDepth("OUTPUT");
 		myLexScanner.lex();
 
 		if (myLexScanner.getNextToken() == theScanner.ID) {
@@ -267,10 +317,12 @@ public class theParser {
 		else {
 			System.exit(1);
 		}
+		depth--;
 	}
 
 	private void ifStmt() {
-		System.out.println("IF_STMT");
+		depth++;
+		printDepth("IF_STMT");
 		myLexScanner.lex();
 		comp();
 
@@ -302,10 +354,12 @@ public class theParser {
 		else {
 			System.exit(1);
 		}
+		depth--;
 	}
 
 	private void whileStmt() {
-		System.out.println("WHILE");
+		depth++;
+		printDepth("WHILE_STMT");
 		myLexScanner.lex();
 		comp();
 
@@ -335,10 +389,12 @@ public class theParser {
 		else {
 			System.exit(1);
 		}
+		depth--;
 	}
 
 	private void comp() {
-		System.out.println("COMP");
+		depth++;
+		printDepth("COMP");
 		
 		if (myLexScanner.getNextToken() == theScanner.LEFT_PAREN) {
 			myLexScanner.lex();
@@ -369,5 +425,13 @@ public class theParser {
 		else {
 			System.exit(1);
 		}
+		depth--;
+	}
+
+	private void printDepth(String someText) {
+		for (int i = 0; i < depth; i++) {
+			System.out.print(" ");
+		}
+		System.out.println(someText);
 	}
 }
