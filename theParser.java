@@ -3,7 +3,6 @@ import java.util.HashSet;
 public class theParser {
 	private theScanner myLexScanner;
 	private HashSet<String> symbolTable = new HashSet<>();
-	private int depth;
 
 	public theParser(theScanner scanner) {
 		myLexScanner = scanner;
@@ -20,11 +19,11 @@ public class theParser {
 		myLexScanner.lex();
 		
 		if (myLexScanner.getNextToken() != theScanner.PROGRAM) {
-			System.out.println("ERROR! Expected program on line " + myLexScanner.getLineNumber());
+			printExpectedFail("program");
 			System.exit(1);
 		}
 		else {
-			printDepth("PROGRAM");
+			System.out.println("PROGRAM");
 			myLexScanner.lex();
 
 			if (myLexScanner.getNextToken() != theScanner.BEGIN) {
@@ -36,7 +35,7 @@ public class theParser {
 				stmtSec();
 			}
 			else {
-				System.out.println("ERROR! Expected begin on line " + myLexScanner.getLineNumber());
+				printExpectedFail("begin");
 				System.exit(1);
 			}
 		}
@@ -45,14 +44,18 @@ public class theParser {
 			myLexScanner.lex();
 			if (myLexScanner.getNextToken() == theScanner.SEMICOLON) {
 				myLexScanner.lex();
+				if (myLexScanner.getNextToken() != theScanner.EOF) {
+					printExpectedFail("EOF");
+					System.exit(1);
+				}
 			}
 			else {
-				System.out.println("ERROR! Expected ; on line " + myLexScanner.getLineNumber());
+				printExpectedFail(";");
 				System.exit(1);
 			}
 		}
 		else {
-			System.out.println("ERROR! Expected end on line " + myLexScanner.getLineNumber());
+			printExpectedFail("end");
 			System.exit(1);
 		}
 	}
@@ -63,22 +66,19 @@ public class theParser {
 	//If there is another ID, recurse and call DECL_SEC again. If begin is detected then we are done with DECL_SEC
 	//If it is not an ID or begin, then it must be an invalid token and error out
 	private void declSec() {
-		depth++;
-		printDepth("DECL_SEC");
+		System.out.println("DECL_SEC");
 		decl();
 
 		if (myLexScanner.getNextToken() == theScanner.ID) {
 			declSec();
 		}
 		else if (myLexScanner.getNextToken() == theScanner.BEGIN) {
-			depth--;
 			return;
 		}
 		else {
-			System.out.println("ERROR! Invalid token on line " + myLexScanner.getLineNumber());
+			printExpectedFail("an identifier or begin");
 			System.exit(1);
 		}
-		depth--;
 	}
 
 	//DECL -> ID_LIST : TYPE ;
@@ -88,15 +88,14 @@ public class theParser {
 	//If no colon then error out, otherwise consume it and verify the type
 	//After type returns, check for the semicolon to complete the grammar, otherwise error out
 	private void decl() {
-		depth++;
-		printDepth("DECL");
+		System.out.println("DECL");
 		declIdList();
 
 		if (myLexScanner.getNextToken() == theScanner.COLON) {
 			myLexScanner.lex();
 		}
 		else {
-			System.out.println("ERROR! Expected : on line " + myLexScanner.getLineNumber());
+			printExpectedFail(":");
 			System.exit(1);
 		}
 		type();
@@ -105,7 +104,7 @@ public class theParser {
 			myLexScanner.lex();
 		}
 		else {
-			System.out.println("ERROR! Expected ; on line " + myLexScanner.getLineNumber());
+			printExpectedFail(";");
 			System.exit(1);
 		}
 	}
@@ -117,20 +116,19 @@ public class theParser {
 	//Otherwise if it does not exist in the symbol table, add it, call ID, then check for a comma. If there is a comma, consume it and recurse
 	private void declIdList() {
 		String lexemeCheck = myLexScanner.getLexeme();
-		depth++;
-		printDepth("ID_LIST");
+		System.out.println("ID_LIST");
 
 		if (myLexScanner.getNextToken() != theScanner.ID) {
 			if(myLexScanner.isReserved(lexemeCheck) == true) {
-				System.out.println("ERROR! Reserved word cannot be used as an identifier on line " + myLexScanner.getLineNumber());
+				printReservedFail("an identifier");
 				System.exit(1);
 			}
-			System.out.println("ERROR! Invalid token on line " + myLexScanner.getLineNumber());
+			printExpectedFail("an identifier");
 			System.exit(1);
 		}
 		
 		if (symbolTable.contains(lexemeCheck) == true) {
-			System.out.println("ERROR! Invalid redeclaration of an identifier on line " + myLexScanner.getLineNumber());
+			System.out.println("ERROR! Invalid redeclaration of the identifier " + myLexScanner.getLexeme() + " on line " + myLexScanner.getLineNumber());
 			System.exit(1);
 		}
 		symbolTable.add(lexemeCheck);
@@ -140,7 +138,6 @@ public class theParser {
 			myLexScanner.lex();
 			declIdList();
 		}
-		depth--;
 	}
 
 	//ID_LIST -> ID | ID ID_LIST
@@ -150,21 +147,20 @@ public class theParser {
 	//Otherwise if it does exist in the symbol table, call ID, then check for a comma. If there is a comma, consume it and recurse
 	private void idList() {
 		String lexemeCheck = myLexScanner.getLexeme();
-		depth++;
-		printDepth("ID_LIST");
+		System.out.println("ID_LIST");
 
 
 		if (myLexScanner.getNextToken() != theScanner.ID) {
 			if(myLexScanner.isReserved(lexemeCheck) == true) {
-				System.out.println("ERROR! Reserved word cannot be used as a identifier on line " + myLexScanner.getLineNumber());
+				printReservedFail("an identifier");
 				System.exit(1);
 			}
-			System.out.println("ERROR! Invalid token on line " + myLexScanner.getLineNumber());
+			printExpectedFail("an identifier");
 			System.exit(1);
 		}
 		
 		if (symbolTable.contains(lexemeCheck) == false) {
-			System.out.println("ERROR! Use of an undeclared identifier on line " + myLexScanner.getLineNumber());
+			printUndeclaredFail();
 			System.exit(1);
 		}
 
@@ -174,7 +170,6 @@ public class theParser {
 			myLexScanner.lex();
 			idList();
 		}
-		depth--;
 	}
 
 	//The method for ID. Consume the ID and continue on
@@ -195,7 +190,7 @@ public class theParser {
 				myLexScanner.lex();
 				break;
 			default:
-				System.out.println("ERROR! Invalid type on line " + myLexScanner.getLineNumber());
+				printExpectedFail("the type int, float, or double");
 				System.exit(1);
 				break;
 		}
@@ -207,8 +202,7 @@ public class theParser {
 	//Else is also checked for because it could be after the STMT_SEC in rule 09, leading into another STMT_SEC
 	//If either is detected then return back to where it was called, otherwise recurse and call STMT_SEC again
 	private void stmtSec() {
-		depth++;
-		printDepth("STMT_SEC");
+		System.out.println("STMT_SEC");
 		stmt();
 
 		if (myLexScanner.getNextToken() == theScanner.END) {
@@ -220,14 +214,12 @@ public class theParser {
 		else {
 			stmtSec();
 		}
-		depth--;
 	}
 
 	//STMT -> ASSIGN | IFSTMT | WHILESTMT | INPUT | OUTPUT
 	//The method for STMT. It checks the next token to see which stmt it is, then calls the respective one, and prints an error if it doesn't match
 	private void stmt() {
-		depth++;
-		printDepth("STMT");
+		System.out.println("STMT");
 		switch(myLexScanner.getNextToken()) {
 			case (theScanner.ID):
 				assign();
@@ -245,65 +237,72 @@ public class theParser {
 				output();
 				break;
 			default:
-				System.out.println("ERROR! Invalid token on line " + myLexScanner.getLineNumber());
-				System.exit(1);
+				if(myLexScanner.isReserved(myLexScanner.getLexeme()) == true) {
+					printReservedFail("a statement");
+					System.exit(1);
+				}
+				else {
+					printExpectedFail("an assignment, if, while, input, or output statement");
+					System.exit(1);
+				}
 				break;
 		}
-		depth--;
 	}
 
 	//ASSIGN -> ID := EXPR ;
-	//The method for ASSIGN. It checks for the := operator, and if detected will consume it and call expr, otherwise it errors out
+	//The method for ASSIGN. It checks if the ID has been declared, and errors out if it has not
+	//Then it checks for the := operator, and if detected will consume it and call expr, otherwise it errors out
 	//Then upon return from expr, it checks for a semicolon and consume it, otherwise it errors out
 	private void assign() {
-		depth++;
-		printDepth("ASSIGN");
-		myLexScanner.lex();
+		System.out.println("ASSIGN");
+		if (symbolTable.contains(myLexScanner.getLexeme()) == true) {
+			myLexScanner.lex();
+		}
+		else {
+			printUndeclaredFail();
+			System.exit(1);
+		}
 
 		if (myLexScanner.getNextToken() == theScanner.ASSIGNMENT) {
 			myLexScanner.lex();
 			expr();
 		}
 		else {
-			System.out.println("ERROR! Expected := on line " + myLexScanner.getLineNumber());
+			printExpectedFail(":=");
 			System.exit(1);
 		}
+
 		if (myLexScanner.getNextToken() == theScanner.SEMICOLON) {
 			myLexScanner.lex();
 		}
 		else {
-			System.out.println("ERROR! Expected ; on line " + myLexScanner.getLineNumber());
+			printExpectedFail(";");
 			System.exit(1);
 		}
-		depth--;
 	}
 
 	//EXPR -> FACTOR | FACTOR + EXPR | FACTOR - EXPR
 	//The method for EXPR. It calls factor, and then on return it checks if the next token is an add or sub operator, then consumes it and recurses
 	private void expr() {
-		depth++;
-		printDepth("EXPR");
+		System.out.println("EXPR");
 		factor();
 
 		if (myLexScanner.getNextToken() == theScanner.ADD_OP || myLexScanner.getNextToken() == theScanner.SUB_OP) {
 			myLexScanner.lex();
 			expr();
 		}
-		depth--;
 	}
 
 	//FACTOR -> OPERAND | OPERAND * FACTOR | OPERAND / FACTOR
 	//The method for FACTOR. It calls operand, and then on return it checks if the next token is a multiply or divide operator, then consumes it and recurses
 	private void factor() {
-		depth++;
-		printDepth("FACTOR");
+		System.out.println("FACTOR");
 		operand();
 
 		if (myLexScanner.getNextToken() == theScanner.MULT_OP || myLexScanner.getNextToken() == theScanner.DIV_OP) {
 			myLexScanner.lex();
 			factor();
 		}
-		depth--;
 	}
 
 	//OPERAND -> NUM | ID | ( EXPR )
@@ -313,15 +312,14 @@ public class theParser {
 	//It calls expr after the left parentheses, and then verifies the expected right parentheses, or errors out
 	//If it was not a num, id, or expr, it is invalid and caught by the default
 	private void operand() {
-		depth++;
-		printDepth("OPERAND");
+		System.out.println("OPERAND");
 		switch (myLexScanner.getNextToken()) {
 			case (theScanner.ID):
 				if (symbolTable.contains(myLexScanner.getLexeme()) == true) {
 					myLexScanner.lex();
 				}
 				else {
-					System.out.println("ERROR! Undeclared identifier on line " + myLexScanner.getLineNumber());
+					printUndeclaredFail();
 					System.exit(1);
 				}
 				break;
@@ -335,15 +333,20 @@ public class theParser {
 					myLexScanner.lex();
 				}
 				else {
-					System.out.println("ERROR! Expected ) on line " + myLexScanner.getLineNumber());
+					printExpectedFail(")");
 					System.exit(1);
 				}
+				break;
 			default:
-				System.out.println("ERROR! Unexpected token on line " + myLexScanner.getLineNumber());
+				if (myLexScanner.isReserved(myLexScanner.getLexeme()) == true) {
+					printReservedFail("an operand");
+				}
+				else{
+					printExpectedFail("an operand");
+				}
 				System.exit(1);
 				break;
 		}
-		depth--;
 	}
 
 	//INPUT -> input ID_LIST ;
@@ -351,8 +354,7 @@ public class theParser {
 	//After the return from id list, it checks for a semicolon. If there is a semicolon, it consumes it and returns
 	//If no semicolon then it errors out
 	private void input() {
-		depth++;
-		printDepth("INPUT");
+		System.out.println("INPUT");
 		myLexScanner.lex();
 		idList();
 
@@ -361,10 +363,9 @@ public class theParser {
 			return;
 		}
 		else {
-			System.out.println("ERROR! Expected ; on line " + myLexScanner.getLineNumber());
+			printExpectedFail(";");
 			System.exit(1);
 		}
-		depth--;
 	}
 
 	//OUTPUT -> output ID_LIST | output NUM ;
@@ -372,8 +373,7 @@ public class theParser {
 	//For an ID it calls id list, and for a number it consumes it. If no ID or number then it errors out
 	//After checking for an ID or number, it checks for the semicolon. If there is, then it consumes it, otherwise, error out
 	private void output() {
-		depth++;
-		printDepth("OUTPUT");
+		System.out.println("OUTPUT");
 		myLexScanner.lex();
 
 		if (myLexScanner.getNextToken() == theScanner.ID) {
@@ -383,7 +383,7 @@ public class theParser {
 			myLexScanner.lex();
 		}
 		else {
-			System.out.println("ERROR! Invalid token on line " + myLexScanner.getLineNumber());
+			printExpectedFail("an identifier or number");
 			System.exit(1);
 		}
 
@@ -391,10 +391,9 @@ public class theParser {
 			myLexScanner.lex();
 		}
 		else {
-			System.out.println("ERROR! Expected ; on line " + myLexScanner.getLineNumber());
+			printExpectedFail(";");
 			System.exit(1);
 		}
-		depth--;
 	}
 
 	//IFSTMT -> if COMP then STMT_SEC end if ; | if COMP then STMT_SEC else STMT_SEC end if ;
@@ -404,8 +403,7 @@ public class theParser {
 	//Regardless of else or no else, afterwards it checks for end. If no end, then error out, otherwise consume it and check for if
 	//After checking for if, then check for the semicolon and consume it, otherwise error out
 	private void ifStmt() {
-		depth++;
-		printDepth("IF_STMT");
+		System.out.println("IF_STMT");
 		myLexScanner.lex();
 		comp();
 
@@ -426,21 +424,24 @@ public class theParser {
 						myLexScanner.lex();
 					}
 					else {
-						System.out.println("ERROR! Expected ; on line " + myLexScanner.getLineNumber());
+						printExpectedFail(";");
 						System.exit(1);
 					}
 				}
 				else {
-					System.out.println("ERROR! Expected if on line " + myLexScanner.getLineNumber());
+					printExpectedFail("if");
 					System.exit(1);
 				}
 			}
+			else {
+				printExpectedFail("end");
+				System.exit(1);
+			}
 		}
 		else {
-			System.out.println("ERROR! Expected then on line " + myLexScanner.getLineNumber());
+			printExpectedFail("then");
 			System.exit(1);
 		}
-		depth--;
 	}
 
 	//WHILESTMT -> while COMP loop STMT_SEC end loop ;
@@ -449,8 +450,7 @@ public class theParser {
 	//After the return from stmt sec, it checks for end. If no end then error out, otherwise consume it and check for a semicolon
 	//Consume the semicolon, or error out if it does not exist
 	private void whileStmt() {
-		depth++;
-		printDepth("WHILE_STMT");
+		System.out.println("WHILE_STMT");
 		myLexScanner.lex();
 		comp();
 
@@ -466,25 +466,24 @@ public class theParser {
 						myLexScanner.lex();
 					}
 					else {
-						System.out.println("ERROR! Expected ; on line " + myLexScanner.getLineNumber());
+						printExpectedFail(";");
 						System.exit(1);
 					}
 				}
 				else {
-					System.out.println("ERROR! Expected loop on line " + myLexScanner.getLineNumber());
+					printExpectedFail("loop");
 					System.exit(1);
 				}
 			}
 			else {
-				System.out.println("ERROR! Expected end on line " + myLexScanner.getLineNumber());
+				printExpectedFail("end");
 				System.exit(1);
 			}
 		}
 		else {
-			System.out.println("ERROR! Expected loop on line " + myLexScanner.getLineNumber());
+			printExpectedFail("loop");
 			System.exit(1);
 		}
-		depth--;
 	}
 
 	//COMP -> ( OPERAND = OPERAND ) | ( OPERAND <> OPERAND ) | ( OPERAND > OPERAND ) | ( OPERAND < OPERAND )
@@ -493,14 +492,13 @@ public class theParser {
 	//If it was not one of the operands, it errors out. After the second operand, it checks for the right parentheses
 	//If it does not exist, then error out, otherwise consume it
 	private void comp() {
-		depth++;
-		printDepth("COMP");
+		System.out.println("COMP");
 		
 		if (myLexScanner.getNextToken() == theScanner.LEFT_PAREN) {
 			myLexScanner.lex();
 		}
 		else {
-			System.out.println("ERROR! Expected ( on line " + myLexScanner.getLineNumber());
+			printExpectedFail("(");
 			System.exit(1);
 		}
 
@@ -515,7 +513,7 @@ public class theParser {
 				operand();
 				break;
 			default:
-				System.out.println("ERROR! Unexpected operator on line " + myLexScanner.getLineNumber());
+				printExpectedFail("=, <>, >, <");
 				System.exit(1);
 				break;
 		}
@@ -524,17 +522,19 @@ public class theParser {
 			myLexScanner.lex();
 		}
 		else {
-			System.out.println("ERROR! Expected ) on line " + myLexScanner.getLineNumber());
+			printExpectedFail(")");
 			System.exit(1);
 		}
-		depth--;
 	}
-
-	//A method for printing the grammar at depth for easier debugging in the terminal and stack tracing
-	private void printDepth(String someText) {
-		for (int i = 0; i < depth; i++) {
-			System.out.print(" ");
-		}
-		System.out.println(someText);
+	
+	//Methods for printing expected token errors, if a reserved word was misused, and if an undeclared variable was used
+	private void printExpectedFail(String expectedToken) {
+		System.out.println("ERROR! Expected " + expectedToken + " but found " + myLexScanner.getLexeme() + " on line " + myLexScanner.getLineNumber());
+	}
+	private void printReservedFail(String typeError) {
+		System.out.println("ERROR! Reserved word " + myLexScanner.getLexeme() + " cannot be used as " + typeError + " on line " + myLexScanner.getLineNumber());
+	}
+	private void printUndeclaredFail() {
+		System.out.println("ERROR! Use of the undeclared identifier " + myLexScanner.getLexeme() + " on line " + myLexScanner.getLineNumber());
 	}
 }

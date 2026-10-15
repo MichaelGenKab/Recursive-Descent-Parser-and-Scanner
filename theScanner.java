@@ -217,6 +217,7 @@ public class theScanner {
                 getChar();
                 break;
             default:
+                System.out.println("ERROR! Illegal symbol " + symbol + " on line " + lineNumber);
                 System.exit(1);
                 break;
         }
@@ -263,6 +264,7 @@ public class theScanner {
                     addChar();
                     digitCount++;
                     if (digitCount > 10) {
+                        System.out.println("ERROR! Illegal number " + lexeme + " exceeds 10 digits on line " + lineNumber);
                         System.exit(1);
                     }
                     getChar();
@@ -271,18 +273,21 @@ public class theScanner {
                     addChar();
                     getChar();
                     if (charClass != DIGIT) {
+                        System.out.println("ERROR! Illegal number " + lexeme + ", expected digits after the . on line " + lineNumber);
                         System.exit(1);
                     }
                     while (charClass == DIGIT) {
                         addChar();
                         digitCount++;
                         if (digitCount > 10) {
+                            System.out.println("ERROR! Illegal number " + lexeme + ", exceeds 10 digits on line " + lineNumber);
                             System.exit(1);
                         }
                         getChar();
                     }
                 }
                 if (charClass == LETTER || charClass == UNDERSCORE) {
+                    System.out.println("ERROR! Illegal number " + lexeme + ", had letters after it on line " + lineNumber);
                     System.exit(1);
                 }
                 nextToken = NUMBER;
@@ -295,7 +300,6 @@ public class theScanner {
                 lexeme.append("EOF");
                 break;
         }
-        //System.out.printf("Line : %d, Next token is: %d, Next lexeme is %s\n", lineNumber, nextToken, lexeme);
         return nextToken;
     }
 }
