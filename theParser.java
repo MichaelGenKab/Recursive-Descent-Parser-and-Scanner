@@ -237,7 +237,11 @@ public class theParser {
 				output();
 				break;
 			default:
-				if(myLexScanner.isReserved(myLexScanner.getLexeme()) == true) {
+				if (myLexScanner.getNextToken() == theScanner.END || myLexScanner.getNextToken() == theScanner.ELSE) {
+					printExpectedFail("a statement");
+					System.exit(1);
+				}
+				else if(myLexScanner.isReserved(myLexScanner.getLexeme()) == true) {
 					printReservedFail("a statement");
 					System.exit(1);
 				}

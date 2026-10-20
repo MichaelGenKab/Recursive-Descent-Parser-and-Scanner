@@ -7,20 +7,22 @@ public class main {
         theScanner myLexScanner = null;
         theParser myParser = null;
         String fileName;
-        boolean didFileOpen = false;
 
-        //Try and catch for opening the file. The file must be entered such as "tests/input1.txt" or "input1.txt"
-        //Creates the scanner object passing the filename as a parameter for the constructor
-        while (didFileOpen != true) {
+        //Checks to see if the user entered a filename when running the program, otherwise it will prompt for it
+        if (args.length > 0) {
+            fileName = args[0];
+        }
+        else {
             System.out.print("Enter the file name with the extension: ");
             fileName = userInputScanner.nextLine();
-            try {
-                myLexScanner = new theScanner(fileName);
-                didFileOpen = true;
-                System.out.println("File was opened!");
-            } catch (IOException e) {
-                System.out.println("An error has occurred. " + fileName + " was not able to be opened.");
-            }
+        }
+        //Try and catch for opening the file. The file must be entered such as "tests/input1.txt" or "input1.txt"
+        //Creates the scanner object passing the filename as a parameter for the constructor
+        try {
+            myLexScanner = new theScanner(fileName);
+        } catch (IOException e) {
+            System.out.println("An error has occurred. " + fileName + " was not able to be opened.");
+            System.exit(1);
         }
 
         //Create the parser, pass it the reference to the same scanner, call program to start the process
