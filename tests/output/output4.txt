@@ -51,4 +51,4 @@ OPERAND
 EXPR
 FACTOR
 OPERAND
-ERROR !! Semicolon missing in Line 14.
+ERROR! Expected ; but found else on line 14

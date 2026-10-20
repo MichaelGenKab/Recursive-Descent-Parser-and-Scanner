@@ -1,0 +1,7 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+STMT_SEC
+STMT
+ERROR! Expected a statement but found end on line 1
