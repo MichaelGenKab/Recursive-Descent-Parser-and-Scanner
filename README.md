@@ -10,7 +10,7 @@ It has:
   Identifiers begin with a letter or an underscore, and are followed by any number of letters, digits, or underscores.
   Numbers are integer numbers with a max of 10 digits, or floating points with a max of 10 digits.
 
-How to Run:
-  1. Compile first: javac *.java
-  2. Run the parser on an input file: java main input.txt
-      If you do not supply a command line argument for the file name, then you will be prompted in the program to enter it
+### How to Run:
+  1. Compile first: ```javac *.java```
+  2. Run the parser on an input file: ```java main input.txt```
+      - If you do not supply a command line argument for the file name, then you will be prompted in the program to enter it
