@@ -1,0 +1,8 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+STMT_SEC
+STMT
+ASSIGN
+ERROR! Use of the undeclared identifier x on line 4

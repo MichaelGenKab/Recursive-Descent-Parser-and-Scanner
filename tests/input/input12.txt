@@ -1,0 +1,4 @@
+program
+  x: int;
+  output x;
+end;

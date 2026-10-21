@@ -287,7 +287,11 @@ public class theScanner {
                     }
                 }
                 if (charClass == LETTER || charClass == UNDERSCORE) {
-                    System.out.println("ERROR! Illegal number " + lexeme + ", had letters after it on line " + lineNumber);
+                    while (charClass == LETTER || charClass == DIGIT || charClass == UNDERSCORE) {
+                        addChar();
+                        getChar();
+                    }
+                    System.out.println("ERROR! Illegal identifier " + lexeme + ", identifiers cannot start with a digit on line " + lineNumber);
                     System.exit(1);
                 }
                 nextToken = NUMBER;

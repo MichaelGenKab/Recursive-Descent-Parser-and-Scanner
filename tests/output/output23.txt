@@ -1,0 +1,5 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+ERROR! Expected ; but found begin on line 3

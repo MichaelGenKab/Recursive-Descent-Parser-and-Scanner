@@ -1,0 +1,8 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+DECL_SEC
+DECL
+ID_LIST
+ERROR! Invalid redeclaration of the identifier x on line 3

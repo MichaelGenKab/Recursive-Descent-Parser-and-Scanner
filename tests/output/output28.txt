@@ -1,0 +1,2 @@
+PROGRAM
+ERROR! Illegal identifier 1x, identifiers cannot start with a digit on line 2

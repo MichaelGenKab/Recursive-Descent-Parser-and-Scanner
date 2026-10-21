@@ -1,0 +1,5 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+ERROR! Expected the type int, float, or double but found string on line 2

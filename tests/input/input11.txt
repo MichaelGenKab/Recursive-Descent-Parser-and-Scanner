@@ -1,0 +1,4 @@
+x, y: int;
+begin
+  output 1;
+end;

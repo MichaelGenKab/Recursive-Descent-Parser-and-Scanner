@@ -8,7 +8,7 @@ public class main {
         theParser myParser = null;
         String fileName;
 
-        //Checks to see if the user entered a filename when running the program, otherwise it will prompt for it
+        //Checks to see if the user entered a filename when running the program in command line, otherwise it will prompt for it
         if (args.length > 0) {
             fileName = args[0];
         }

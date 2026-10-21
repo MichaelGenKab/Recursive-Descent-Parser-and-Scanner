@@ -1,0 +1,6 @@
+program
+  x: int;
+  x: float;
+begin
+  output x;
+end;

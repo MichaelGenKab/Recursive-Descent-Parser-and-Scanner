@@ -1,0 +1,8 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+ID_LIST
+STMT_SEC
+STMT
+ERROR! Reserved word then cannot be used as a statement on line 4

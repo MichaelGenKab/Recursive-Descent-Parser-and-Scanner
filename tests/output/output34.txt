@@ -1,0 +1,8 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+ID_LIST
+STMT_SEC
+STMT
+ERROR! Expected an assignment, if, while, input, or output statement but found 5 on line 4

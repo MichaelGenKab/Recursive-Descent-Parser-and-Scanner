@@ -1,0 +1,8 @@
+program
+  x, y: int;
+begin
+  if (x = 1) then x := 1; end if;
+  if (x <> 1) then x := 1; end if;
+  if (x > 1) then x := 1; end if;
+  if (x < 1) then x := 1; end if;
+end;

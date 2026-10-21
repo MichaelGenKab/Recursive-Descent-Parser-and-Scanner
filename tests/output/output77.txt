@@ -1,0 +1,11 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+ID_LIST
+STMT_SEC
+STMT
+IF_STMT
+COMP
+OPERAND
+ERROR! Expected =, <>, >, < but found + on line 4

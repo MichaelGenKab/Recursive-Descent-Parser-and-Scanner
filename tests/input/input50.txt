@@ -1,0 +1,5 @@
+program
+  x, y: int;
+begin
+  while (x > 0) loop
+    x := x - 1;

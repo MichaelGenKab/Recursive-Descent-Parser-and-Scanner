@@ -1,0 +1,5 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+ERROR! Expected an identifier or begin but found output on line 3

@@ -1,0 +1,5 @@
+program
+  _x, x_1, ABC, a1b2, __: int;
+begin
+  _x := x_1 + ABC + a1b2 + __;
+end;

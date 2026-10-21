@@ -1,0 +1,11 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+ID_LIST
+STMT_SEC
+STMT
+INPUT
+ID_LIST
+ID_LIST
+ERROR! Use of the undeclared identifier z on line 4

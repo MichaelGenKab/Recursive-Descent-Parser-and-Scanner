@@ -1,0 +1,7 @@
+program
+  x, y: int;
+begin
+  output x, y;
+  output 42;
+  output 3.14;
+end;

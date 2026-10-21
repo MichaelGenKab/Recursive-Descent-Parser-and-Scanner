@@ -1,0 +1,5 @@
+program
+  x, y: int;
+begin
+  x := x + y * 2 - 10 / y;
+end;

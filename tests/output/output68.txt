@@ -1,0 +1,9 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+ID_LIST
+STMT_SEC
+STMT
+ASSIGN
+ERROR! Illegal number 12345678901 exceeds 10 digits on line 4

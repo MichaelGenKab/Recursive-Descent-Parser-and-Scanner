@@ -1,0 +1,5 @@
+program
+  x, y: int;
+begin
+  if ((x + 1) > (y * 2)) then x := 1; end if;
+end;

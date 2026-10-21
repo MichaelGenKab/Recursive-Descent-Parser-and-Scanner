@@ -1,0 +1,5 @@
+program
+  x: int
+begin
+  output x;
+end;

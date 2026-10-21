@@ -1,0 +1,5 @@
+program
+  x, y: int;
+begin
+  then x := 1;
+end;

@@ -1,0 +1,10 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+ID_LIST
+STMT_SEC
+STMT
+OUTPUT
+ID_LIST
+ERROR! Expected ; but found + on line 4

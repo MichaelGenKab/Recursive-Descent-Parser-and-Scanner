@@ -1,0 +1,12 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+ID_LIST
+STMT_SEC
+STMT
+IF_STMT
+COMP
+OPERAND
+OPERAND
+ERROR! Expected an operand but found = on line 4

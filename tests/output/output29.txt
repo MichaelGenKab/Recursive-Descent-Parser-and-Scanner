@@ -1,0 +1,5 @@
+PROGRAM
+DECL_SEC
+DECL
+ID_LIST
+ERROR! Reserved word loop cannot be used as an identifier on line 2

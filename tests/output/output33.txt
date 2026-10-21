@@ -1,0 +1,4 @@
+PROGRAM
+STMT_SEC
+STMT
+ERROR! Expected a statement but found end on line 3

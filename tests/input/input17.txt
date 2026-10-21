@@ -1,0 +1,7 @@
+program
+  a: int;
+  b, c: float;
+  d: double;
+begin
+  output a;
+end;

@@ -211,6 +211,9 @@ public class theParser {
 		else if(myLexScanner.getNextToken() == theScanner.ELSE) {
 			return;
 		}
+		else if(myLexScanner.getNextToken() == theScanner.EOF) {
+			return;
+		}
 		else {
 			stmtSec();
 		}

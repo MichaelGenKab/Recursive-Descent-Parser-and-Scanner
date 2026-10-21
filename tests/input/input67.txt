@@ -1,0 +1,6 @@
+program
+  x, y: int;
+begin
+  x := 1234567890;
+  y := 12345.67890;
+end;

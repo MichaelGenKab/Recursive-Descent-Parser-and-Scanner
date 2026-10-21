@@ -1,0 +1,6 @@
+program
+  x, y: int;
+begin
+  input x;
+  input x, y;
+end;

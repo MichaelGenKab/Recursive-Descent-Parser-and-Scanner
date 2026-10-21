@@ -1,0 +1,5 @@
+program
+  x: string;
+begin
+  output x;
+end;
