@@ -109,7 +109,7 @@ public class theParser {
 		}
 	}
 
-	//ID_LIST -> ID | ID ID_LIST
+	//ID_LIST -> ID | ID , ID_LIST
 	//The method for DECL's ID_LIST. It first checks if the token is not an ID. Then checks to see if it is a reserved word
 	//If it is reserved, print the appropriate error. Otherwise, print a different error stating wrong token
 	//Then check if the declared identifier already exists in the symbol table. If it does, error out
@@ -140,7 +140,7 @@ public class theParser {
 		}
 	}
 
-	//ID_LIST -> ID | ID ID_LIST
+	//ID_LIST -> ID | ID , ID_LIST
 	//The method for base ID_LIST. It first checks if the token is not an ID. Then checks to see if it is a reserved word
 	//If it is reserved, print the appropriate error. Otherwise, print a different error stating wrong token
 	//Then check if the declared identifier already exists in the symbol table. If it does not, error out
